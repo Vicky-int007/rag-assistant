@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Knowledge Assistant - RAG Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/app/style.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <div class="logo-text">Aegis<span>RAG</span></div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3><i class="fa-solid fa-cloud-arrow-up"></i> Ingest Document</h3>
+                <form id="ingest-form" class="ingest-form">
+                    <div class="upload-dropzone" id="dropzone">
+                        <i class="fa-solid fa-file-pdf file-icon"></i>
+                        <p>Drag & drop file or click to select</p>
+                        <span>PDF, TXT, DOCX</span>
+                        <input type="file" id="file-input" name="file" accept=".pdf,.txt,.docx" required style="display:none;">
+                    </div>
+                    <div class="selected-file-name" id="file-name-display">No file chosen</div>
+                    
+                    <div class="form-group">
+                        <label for="dept-select">Department Access Tag</label>
+                        <select id="dept-select" name="department">
+                            <option value="all">All (Public)</option>
+                            <option value="hr">HR</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="finance">Finance</option>
+                            <option value="legal">Legal</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="ingest-btn">
+                        <i class="fa-solid fa-bolt"></i> Index Chunk Document
+                    </button>
+                </form>
+            </div>
+            
+            <div class="sidebar-section files-section">
+                <h3><i class="fa-solid fa-folder-open"></i> Knowledge Base (<span id="file-count">0</span>)</h3>
+                <div class="file-list" id="indexed-files-list">
+                    <div class="empty-state">No files indexed yet.</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-nav">
+                <div class="user-role-selector">
+                    <i class="fa-solid fa-id-card"></i>
+                    <span>Simulated User Role:</span>
+                    <select id="user-role">
+                        <option value="engineering">Engineering Profile</option>
+                        <option value="hr">HR Profile</option>
+                        <option value="finance">Finance Profile</option>
+                        <option value="legal">Legal Profile</option>
+                        <option value="visitor">Visitor (No Access)</option>
+                    </select>
+                </div>
+                
+                <div class="status-indicator">
+                    <a href="/guide" style="color:#22d3ee;text-decoration:none;font-size:0.85rem;font-weight:600;margin-right:14px;"><i class="fa-solid fa-book"></i> Docs</a>
+                    <span class="pulse-dot"></span>
+                    <span>AWS Simulation Active</span>
+                </div>
+            </header>
+
+            <!-- Dashboard / Tabs Container -->
+            <div class="tab-container">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="chat"><i class="fa-solid fa-comments"></i> Query Assistant</button>
+                    <button class="tab-btn" data-tab="telemetry"><i class="fa-solid fa-chart-line"></i> Pipeline Telemetry</button>
+                </div>
+
+                <!-- Tab: Chat -->
+                <div class="tab-content active" id="tab-chat">
+                    <div class="chat-wrapper">
+                        <!-- Messages Container -->
+                        <div class="chat-history" id="chat-history">
+                            <div class="message system">
+                                <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                                <div class="msg-bubble">
+                                    Welcome. I am the Aegis RAG Assistant. Ask me anything about your uploaded workspace documents.
+                                    Your queries are evaluated locally and checked against confidence and security criteria.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Retrieval Details panel next to Chat (Double column layout) -->
+                        <div class="retrieval-side-panel" id="retrieval-side-panel">
+                            <h3><i class="fa-solid fa-database"></i> Grounding Evidence</h3>
+                            <p class="panel-desc">Source contexts retrieved for the last query are displayed here.</p>
+                            <div class="chunks-container" id="retrieved-chunks-list">
+                                <div class="empty-chunks">No query submitted yet.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Bar -->
+                    <div class="input-area">
+                        <form id="chat-form">
+                            <div class="input-container">
+                                <input type="text" id="chat-input" placeholder="Ask a question about the documents..." autocomplete="off" required>
+                                <button type="submit" class="btn btn-send"><i class="fa-solid fa-paper-plane"></i></button>
+                            </div>
+                            <div class="input-footer">
+                                <span>Confidence Gate similarity limit set at 0.40</span>
+                                <span>•</span>
+                                <span>Top-k retrieve: 3</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tab: Telemetry -->
+                <div class="tab-content" id="tab-telemetry">
+                    <div class="telemetry-grid">
+                        <div class="telemetry-card metric">
+                            <i class="fa-solid fa-cubes metric-icon"></i>
+                            <div class="metric-val" id="tele-chunks-count">0</div>
+                            <div class="metric-label">Total Indexed Chunks</div>
+                        </div>
+                        <div class="telemetry-card metric">
+                            <i class="fa-solid fa-star-half-stroke metric-icon"></i>
+                            <div class="metric-val" id="tele-avg-score">0.00</div>
+                            <div class="metric-label">Avg Similarity Score</div>
+                        </div>
+                        <div class="telemetry-card metric">
+                            <i class="fa-solid fa-shield-halved metric-icon"></i>
+                            <div class="metric-val" id="tele-fallbacks">0</div>
+                            <div class="metric-label">Confidence Fallbacks</div>
+                        </div>
+                        <div class="telemetry-card metric">
+                            <i class="fa-solid fa-triangle-exclamation metric-icon"></i>
+                            <div class="metric-val" id="tele-errors">0</div>
+                            <div class="metric-label">Pipeline Failures</div>
+                        </div>
+                    </div>
+
+                    <div class="latency-chart-section">
+                        <h3><i class="fa-solid fa-clock"></i> Average Processing Latency (ms)</h3>
+                        <div class="latency-bars" id="latency-bars-container">
+                            <div class="empty-state">No telemetry logged. Complete a search to record metrics.</div>
+                        </div>
+                    </div>
+
+                    <div class="aws-mapping-section">
+                        <h3><i class="fa-brands fa-aws"></i> Production AWS Infrastructure Mapping</h3>
+                        <table class="aws-table">
+                            <thead>
+                                <tr>
+                                    <th>Local Component</th>
+                                    <th>AWS Enterprise Architecture Equivalent</th>
+                                    <th>SLA / Scalability Advantage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="comp-tag">data/documents/</span></td>
+                                    <td><strong>Amazon S3</strong> bucket with Lifecycle policies & Event notifications</td>
+                                    <td>99.999999999% durability, cheap archival, immediate triggers.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="comp-tag">ingestion.py</span></td>
+                                    <td><strong>AWS Lambda</strong> or <strong>AWS Glue</strong> text-extraction</td>
+                                    <td>Serverless execution, scales out to handle thousands of documents in parallel.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="comp-tag">SemanticChunker</span></td>
+                                    <td><strong>AWS Lambda</strong> layer running custom tokenizers</td>
+                                    <td>Isolates processing code, simple updates without container builds.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="comp-tag">EmbeddingService</span></td>
+                                    <td><strong>Amazon SageMaker</strong> endpoint or <strong>AWS Bedrock</strong></td>
+                                    <td>Fully managed embeddings scaling dynamically on request volume spikes.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="comp-tag">FAISSVectorStore</span></td>
+                                    <td><strong>Amazon OpenSearch Service</strong> with k-NN indices</td>
+                                    <td>Highly scalable vector storage, sub-millisecond retrieval, complex filters.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="comp-tag">orchestrator.py</span></td>
+                                    <td><strong>AWS Step Functions</strong> state machine</td>
+                                    <td>Visual workflows, robust error handling, automated retry configurations.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="comp-tag">logger.py</span></td>
+                                    <td><strong>Amazon CloudWatch</strong> metrics & alarm streams</td>
+                                    <td>System-wide logging, custom dashboard widgets, and alert routing.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script>
+        const API_URL = ''; // Relative path, same host
+
+        // Element Selectors
+        const fileInput = document.getElementById('file-input');
+        const dropzone = document.getElementById('dropzone');
+        const fileNameDisplay = document.getElementById('file-name-display');
+        const ingestForm = document.getElementById('ingest-form');
+        const ingestBtn = document.getElementById('ingest-btn');
+        const fileList = document.getElementById('indexed-files-list');
+        const fileCount = document.getElementById('file-count');
+        const userRoleSelect = document.getElementById('user-role');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatHistory = document.getElementById('chat-history');
+        const retrievedChunksList = document.getElementById('retrieved-chunks-list');
+
+        // State variables
+        let selectedFile = null;
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchDocuments();
+            fetchMetrics();
+        });
+
+        // Tab Switching
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+                if (btn.dataset.tab === 'telemetry') {
+                    fetchMetrics();
+                }
+            });
+        });
+
+        // Dropzone interactions
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                handleFileSelect(e.dataTransfer.files[0]);
+            }
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (fileInput.files.length) {
+                handleFileSelect(fileInput.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            selectedFile = file;
+            fileNameDisplay.textContent = file.name;
+            fileNameDisplay.style.color = '#3b82f6';
+        }
+
+        // Ingest Document
+        ingestForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!selectedFile) {
+                alert('Please select a file first.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('department', document.getElementById('dept-select').value);
+
+            ingestBtn.disabled = true;
+            ingestBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+
+            try {
+                const response = await fetch(`${API_URL}/ingest/file`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    alert(`Successfully indexed document! Created ${data.chunks_indexed} chunks.`);
+                    selectedFile = null;
+                    fileInput.value = '';
+                    fileNameDisplay.textContent = 'No file chosen';
+                    fileNameDisplay.style.color = '#9ca3af';
+                    fetchDocuments();
+                    fetchMetrics();
+                } else {
+                    alert(`Error: ${data.detail || 'Ingestion failed'}`);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error during ingestion.');
+            } finally {
+                ingestBtn.disabled = false;
+                ingestBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Index Chunk Document';
+            }
+        });
+
+        // Fetch Documents
+        async function fetchDocuments() {
+            try {
+                const r = await fetch(`${API_URL}/documents`);
+                const docs = await r.json();
+                
+                fileCount.textContent = docs.length;
+                
+                if (docs.length === 0) {
+                    fileList.innerHTML = '<div class="empty-state">No files indexed yet.</div>';
+                    return;
+                }
+                
+                fileList.innerHTML = '';
+                docs.forEach(doc => {
+                    const item = document.createElement('div');
+                    item.className = 'file-item';
+                    item.innerHTML = `
+                        <div class="file-info">
+                            <span class="file-title">${doc.filename}</span>
+                            <span class="file-meta">Dept: <strong>${doc.department.toUpperCase()}</strong> • Chunks: ${doc.chunks_count}</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteDoc('${doc.filename}')"><i class="fa-solid fa-trash-can"></i></button>
+                    `;
+                    fileList.appendChild(item);
+                });
+            } catch (err) {
+                console.error('Failed to fetch documents', err);
+            }
+        }
+
+        // Delete Document
+        async function deleteDoc(filename) {
+            if (!confirm(`Are you sure you want to delete ${filename}? This removes its indexing nodes.`)) return;
+            try {
+                const r = await fetch(`${API_URL}/documents/${encodeURIComponent(filename)}`, {
+                    method: 'DELETE'
+                });
+                if (r.ok) {
+                    fetchDocuments();
+                    fetchMetrics();
+                } else {
+                    alert('Deletion failed.');
+                }
+            } catch (err) {
+                alert('Network error.');
+            }
+        }
+
+        // Query Chat Submit
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            // Append User message to Chat
+            appendMessage('user', text);
+            chatInput.value = '';
+            
+            // Add loading indicator bubble
+            const loadingBubble = appendMessage('bot-loading', '');
+            
+            try {
+                const response = await fetch(`${API_URL}/query`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        query: text,
+                        department: userRoleSelect.value,
+                        top_k: 3
+                    })
+                });
+                
+                const data = await response.json();
+                loadingBubble.remove();
+                
+                if (response.ok) {
+                    // Append BOT message
+                    const statusClass = data.confidence_check === 'PASSED' ? 'badge-passed' : 'badge-failed';
+                    const answerWithHeader = `
+                        <div class="confidence-container">
+                            Confidence Check: <span class="status-badge ${statusClass}">${data.confidence_check}</span>
+                            <span class="score-label">Max Similarity: <strong>${data.max_similarity_score.toFixed(4)}</strong></span>
+                        </div>
+                        <div class="answer-text">${data.answer}</div>
+                    `;
+                    appendMessage('bot', answerWithHeader);
+                    
+                    // Render grounding contexts
+                    renderGroundingContext(data.context_used);
+                } else {
+                    appendMessage('system-err', `Error: ${data.detail || 'Query failed'}`);
+                }
+            } catch (err) {
+                loadingBubble.remove();
+                appendMessage('system-err', 'Unable to reach the server. Is FastAPI running?');
+                console.error(err);
+            }
+        });
+
+        function appendMessage(sender, content) {
+            const msg = document.createElement('div');
+            msg.className = `message ${sender}`;
+            
+            let icon = 'fa-robot';
+            if (sender === 'user') icon = 'fa-user-tie';
+            if (sender === 'system-err') icon = 'fa-circle-exclamation';
+            
+            msg.innerHTML = `
+                <div class="msg-avatar"><i class="fa-solid ${icon}"></i></div>
+                <div class="msg-bubble">
+                    ${sender === 'bot-loading' ? '<div class="typing-indicator"><span></span><span></span><span></span></div>' : content}
+                </div>
+            `;
+            chatHistory.appendChild(msg);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+            return msg;
+        }
+
+        function renderGroundingContext(chunks) {
+            if (!chunks || chunks.length === 0) {
+                retrievedChunksList.innerHTML = '<div class="empty-chunks">No relevant context could be retrieved for the query.</div>';
+                return;
+            }
+
+            retrievedChunksList.innerHTML = '';
+            chunks.forEach((chunk, index) => {
+                const item = document.createElement('div');
+                item.className = 'chunk-card';
+                item.innerHTML = `
+                    <div class="chunk-header">
+                        <span class="chunk-index">Block #${index + 1}</span>
+                        <span class="chunk-source" title="${chunk.source_doc}"><i class="fa-regular fa-file"></i> ${chunk.source_doc} (Pg ${chunk.page_number})</span>
+                    </div>
+                    <div class="chunk-meta">Section: <strong>${chunk.section}</strong> • Dept: <span class="tag-dept">${chunk.department.toUpperCase()}</span></div>
+                    <div class="chunk-body">"${chunk.text}"</div>
+                `;
+                retrievedChunksList.appendChild(item);
+            });
+        }
+
+        // Fetch Metrics & Render telemetries
+        async function fetchMetrics() {
+            try {
+                const r = await fetch(`${API_URL}/metrics`);
+                const data = await r.json();
+                
+                const aggs = data.aggregates;
+                document.getElementById('tele-chunks-count').textContent = aggs.total_indexed_chunks;
+                document.getElementById('tele-avg-score').textContent = aggs.avg_similarity_score.toFixed(4);
+                document.getElementById('tele-fallbacks').textContent = aggs.confidence_fallbacks_count;
+                document.getElementById('tele-errors').textContent = aggs.error_count;
+                
+                // Latency chart rendering
+                const lats = aggs.avg_latencies_ms;
+                const latencyContainer = document.getElementById('latency-bars-container');
+                
+                // If all latencies are zero, display empty state
+                const sumLats = Object.values(lats).reduce((a,b)=>a+b, 0);
+                if (sumLats === 0) {
+                    latencyContainer.innerHTML = '<div class="empty-state">No telemetry logged. Complete a search or ingestion to record metrics.</div>';
+                    return;
+                }
+                
+                const maxLat = Math.max(...Object.values(lats), 50); // benchmark scaling at 50ms min
+                latencyContainer.innerHTML = '';
+                
+                const stages = [
+                    {key: 'ingest', label: 'Ingest Text'},
+                    {key: 'chunk', label: 'Semantic Chunk'},
+                    {key: 'embed', label: 'Generate Embed'},
+                    {key: 'index', label: 'Index Vector'},
+                    {key: 'retrieval', label: 'Query Retrieval'},
+                    {key: 'generation', label: 'LLM Generation'}
+                ];
+                
+                stages.forEach(stage => {
+                    const ms = lats[stage.key] || 0.0;
+                    const percent = Math.min((ms / maxLat) * 100, 100);
+                    const row = document.createElement('div');
+                    row.className = 'latency-row';
+                    row.innerHTML = `
+                        <div class="latency-label">${stage.label}</div>
+                        <div class="latency-bar-track">
+                            <div class="latency-bar-fill" style="width: ${percent}%"></div>
+                        </div>
+                        <div class="latency-value">${ms.toFixed(1)} ms</div>
+                    `;
+                    latencyContainer.appendChild(row);
+                });
+            } catch (err) {
+                console.error('Error fetching metrics', err);
+            }
+        }
+    </script>
+</body>
+</html>

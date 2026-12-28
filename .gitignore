@@ -1,0 +1,21 @@
+# Secrets & environment variables (NEVER commit .env)
+.env
+.env.*
+!.env.example
+
+# Python virtual environment & caches
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs & runtime state
+logs/
+*.log
+data/vector_store/
+data/indexing_state.json
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

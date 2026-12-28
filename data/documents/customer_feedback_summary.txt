@@ -1,0 +1,18 @@
+Customer & Beta Feedback Digest — Q4 2026
+Prepared by: Product Analytics
+Department: All
+
+Survey Summary:
+- Total Responses: 142 beta analysts across 19 teams.
+- Net Promoter Score (NPS): +54 (up from +41 in Q3 2026).
+- Average Answer Accuracy Rating: 4.4 / 5.0.
+- Average Citation Trust Rating: 4.7 / 5.0.
+
+Top Requested Features:
+1. Direct Amazon S3 bucket ingestion for automated nightly batch syncs (requested by 38% of respondents).
+2. Real-time webhook / JSON feed for live KPI updates without manual PDF uploads (requested by 29%).
+3. Exportable analyst Q&A transcripts to Markdown and CSV (requested by 22%).
+
+Common Friction Points:
+- Confidence gate threshold of 0.40 occasionally rejects valid paraphrased questions; teams requested configurable per-workspace thresholds.
+- Analysts want clearer department badges in the Grounding Evidence panel.

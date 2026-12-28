@@ -1,0 +1,20 @@
+Q4 2026 Sales & Revenue Summary
+Reporting Period: October 1, 2026 - December 31, 2026
+Department: Finance
+
+Key Financial Metrics:
+- Total Revenue: $4.2 million (up 18% year-over-year from $3.56 million in Q4 2025).
+- Annual Recurring Revenue (ARR): $16.8 million as of December 31, 2026.
+- Gross Margin: 78.4%, improved from 75.1% in Q3 2026 due to cloud inference optimization.
+- Net Revenue Retention (NRR): 116%.
+- Monthly Logo Churn: 1.4% (down from 1.9% in Q3 2026).
+
+Regional Breakdown:
+- North America: $2.52 million (60% of revenue, +15% YoY).
+- Europe (EMEA): $1.18 million (28% of revenue, +24% YoY).
+- Asia-Pacific (APAC): $0.50 million (12% of revenue, +29% YoY).
+
+Pipeline & Outlook for Q1 2027:
+- Qualified Enterprise Pipeline: $9.4 million.
+- Top Growth Drivers: Self-serve beta conversions and automated document Q&A deployments.
+- Projected Q1 2027 Revenue Range: $4.4 million to $4.6 million.

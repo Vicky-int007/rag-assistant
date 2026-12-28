@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aegis RAG — Documentation & Beta Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #07131e;
+            --bg-elev: #0d2030;
+            --bg-sidebar: #050e17;
+            --border: rgba(56, 189, 248, 0.16);
+            --text: #dceaf7;
+            --muted: #8ab0ca;
+            --primary: #22d3ee;
+            --primary-dark: #04151f;
+            --link: #38bdf8;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --error: #fb7185;
+            --code-bg: #040d15;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .docs-sidebar {
+            width: 270px;
+            flex-shrink: 0;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #22d3ee, #0284c7);
+            color: var(--primary-dark);
+            display: grid;
+            place-items: center;
+            font-size: 1rem;
+        }
+        .brand span { color: var(--primary); }
+
+        .nav-group-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 10px;
+        }
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nav-links a i { width: 16px; color: var(--muted); font-size: 0.85rem; }
+        .nav-links a:hover {
+            background: rgba(34, 211, 238, 0.1);
+            color: var(--primary);
+        }
+        .nav-links a:hover i { color: var(--primary); }
+
+        .sidebar-cta {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-decoration: none;
+            transition: transform 0.12s, opacity 0.15s;
+        }
+        .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+        .btn-primary { background: var(--primary); color: var(--primary-dark); }
+        .btn-secondary {
+            background: var(--bg-elev);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Main Content */
+        .docs-main {
+            flex: 1;
+            max-width: 960px;
+            padding: 48px 56px 96px;
+        }
+
+        .hero {
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 40px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.4rem;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            max-width: 680px;
+        }
+
+        section {
+            margin-bottom: 48px;
+            scroll-margin-top: 24px;
+        }
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+        }
+        h2 i { color: var(--primary); font-size: 1.15rem; }
+        h3 {
+            font-size: 1.05rem;
+            margin: 22px 0 8px;
+            color: #f0f9ff;
+        }
+        p { margin-bottom: 12px; color: var(--text); }
+        ul, ol { margin: 8px 0 16px 22px; color: var(--text); }
+        li { margin-bottom: 6px; }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin: 18px 0;
+        }
+        .card {
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .card-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #e0f2fe;
+        }
+        .card-title i { color: var(--primary); }
+        .card p { font-size: 0.88rem; color: var(--muted); margin: 0; }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: #67e8f9;
+            background: rgba(34, 211, 238, 0.08);
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+            overflow-x: auto;
+            margin: 12px 0 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            color: #dbeafe;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 22px;
+            background: var(--bg-elev);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+        th, td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: rgba(34, 211, 238, 0.08);
+            color: #e0f2fe;
+            font-weight: 600;
+        }
+        tr:last-child td { border-bottom: none; }
+
+        .method {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 5px;
+            margin-right: 6px;
+            display: inline-block;
+        }
+        .get { background: rgba(52, 211, 153, 0.16); color: var(--success); }
+        .post { background: rgba(56, 189, 248, 0.16); color: var(--link); }
+        .del { background: rgba(251, 113, 133, 0.16); color: var(--error); }
+
+        .callout {
+            border-left: 3px solid var(--warning);
+            background: rgba(251, 191, 36, 0.08);
+            padding: 14px 16px;
+            border-radius: 0 10px 10px 0;
+            margin: 16px 0;
+            font-size: 0.92rem;
+        }
+        .callout.info {
+            border-left-color: var(--primary);
+            background: rgba(34, 211, 238, 0.08);
+        }
+
+        .live-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
+            margin-top: 18px;
+        }
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--warning);
+            flex-shrink: 0;
+        }
+        .dot.ok { background: var(--success); }
+
+        @media (max-width: 860px) {
+            body { flex-direction: column; }
+            .docs-sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .docs-main { padding: 28px 20px 64px; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="docs-sidebar">
+        <a href="/" class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-brain"></i></div>
+            <div>Aegis<span>RAG</span> Docs</div>
+        </a>
+
+        <div>
+            <div class="nav-group-title">Getting Started</div>
+            <ul class="nav-links">
+                <li><a href="#overview"><i class="fa-solid fa-compass"></i> Overview</a></li>
+                <li><a href="#quickstart"><i class="fa-solid fa-rocket"></i> Quick Start</a></li>
+                <li><a href="#configuration"><i class="fa-solid fa-sliders"></i> Configuration</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <div class="nav-group-title">Reference</div>
+            <ul class="nav-links">
+                <li><a href="#api"><i class="fa-solid fa-code"></i> REST API Reference</a></li>
+                <li><a href="#beta-checklist"><i class="fa-solid fa-shield-halved"></i> Commercial Beta Checklist</a></li>
+                <li><a href="#troubleshooting"><i class="fa-solid fa-wrench"></i> Troubleshooting</a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-cta">
+            <a href="/" class="btn btn-primary"><i class="fa-solid fa-comments"></i> Open Chat Portal</a>
+            <a href="/docs" target="_blank" class="btn btn-secondary"><i class="fa-solid fa-flask"></i> Swagger API UI</a>
+        </div>
+    </aside>
+
+    <main class="docs-main">
+        <div class="hero">
+            <div class="badge"><i class="fa-solid fa-bolt"></i> Powered by Gemini &amp; FAISS</div>
+            <h1>Aegis RAG Documentation</h1>
+            <p>Everything you need to run, configure, integrate, and safely beta-test the Aegis RAG document Q&amp;A assistant powered by Google Gemini.</p>
+            <div class="live-status" id="health-banner">
+                <span class="dot" id="health-dot"></span>
+                <span id="health-text">Checking live backend status...</span>
+            </div>
+        </div>
+
+        <section id="overview">
+            <h2><i class="fa-solid fa-compass"></i> Overview</h2>
+            <p>Aegis RAG ingests internal documents (<code>.pdf</code>, <code>.txt</code>, <code>.docx</code>), splits them into overlapping semantic chunks, embeds them locally with <code>all-MiniLM-L6-v2</code>, stores vectors in FAISS, and generates grounded, cited answers with <strong>Gemini</strong>.</p>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-file-arrow-up"></i> Document Ingestion</div>
+                    <p>Upload PDF, TXT, or DOCX files with department access tags (<code>all</code>, <code>hr</code>, <code>engineering</code>, <code>finance</code>, <code>legal</code>).</p>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-magnifying-glass"></i> Vector Search &amp; RBAC</div>
+                    <p>Fast cosine similarity search in FAISS filtered by the selected user department profile.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Confidence Gate</div>
+                    <p>Blocks LLM calls when top similarity is below <code>0.40</code> to reduce hallucinations and save API cost.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-sparkles"></i> Gemini Generation</div>
+                    <p>Uses <code>gemini-2.5-flash</code> via <code>google-genai</code> (Python 3.9+) or REST fallback (Python 3.8).</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="quickstart">
+            <h2><i class="fa-solid fa-rocket"></i> Quick Start</h2>
+            <ol>
+                <li><strong>Open the Chat Portal:</strong> Visit <a href="/" style="color:var(--link)">http://localhost:8000/</a>.</li>
+                <li><strong>Upload a Document:</strong> In the left sidebar, drop a <code>.pdf</code>, <code>.txt</code>, or <code>.docx</code> file (max <code>10 MB</code> by default), choose a Department Access Tag, and click <strong>Index Chunk Document</strong>.</li>
+                <li><strong>Pick a Role Profile:</strong> Use the top dropdown (<code>Engineering</code>, <code>HR</code>, <code>Finance</code>, <code>Legal</code>, or <code>Visitor</code>) to test department-filtered retrieval.</li>
+                <li><strong>Ask a Question:</strong> Type a question in the chat bar. View the grounded answer and inspect exact source passages in the <strong>Grounding Evidence</strong> panel on the right.</li>
+                <li><strong>Check Telemetry:</strong> Switch to the <strong>Pipeline Telemetry</strong> tab to monitor indexed chunks, average similarity scores, fallbacks, and latencies.</li>
+            </ol>
+
+            <div class="callout info">
+                <strong>Optional Dashboard:</strong> You can also launch the Streamlit interface on port <code>8501</code> with <code>./venv/bin/streamlit run app.py</code>.
+            </div>
+        </section>
+
+        <section id="configuration">
+            <h2><i class="fa-solid fa-sliders"></i> Configuration (<code>.env</code>)</h2>
+            <p>Copy <code>.env.example</code> to <code>.env</code> and adjust settings before running in production or beta.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Default</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>ENV</code></td><td><code>development</code></td><td>Set to <code>production</code> to disable auto-reload and hide internal error traces.</td></tr>
+                    <tr><td><code>LLM_PROVIDER</code></td><td><code>mock</code></td><td><code>gemini</code>, <code>anthropic</code>, <code>openai</code>, or <code>mock</code>.</td></tr>
+                    <tr><td><code>GEMINI_API_KEY</code></td><td><em>empty</em></td><td>Your Google AI Studio API key (never commit to Git).</td></tr>
+                    <tr><td><code>GEMINI_MODEL</code></td><td><code>gemini-2.5-flash</code></td><td>Gemini model ID used for answer generation.</td></tr>
+                    <tr><td><code>BETA_API_KEY</code></td><td><em>empty</em></td><td>When set, protected endpoints require <code>X-API-Key</code> or <code>Authorization: Bearer</code>.</td></tr>
+                    <tr><td><code>ALLOWED_ORIGINS</code></td><td>localhost origins</td><td>Comma-separated CORS origins allowed to call the API.</td></tr>
+                    <tr><td><code>RATE_LIMIT_PER_MINUTE</code></td><td><code>20</code></td><td>Per-IP limit on <code>/query</code> and <code>/ingest/file</code>.</td></tr>
+                    <tr><td><code>MAX_UPLOAD_SIZE_MB</code></td><td><code>10</code></td><td>Maximum allowed upload size per document.</td></tr>
+                    <tr><td><code>SYNC_INTERVAL_MINUTES</code></td><td><code>0</code></td><td>Set <code>&gt; 0</code> (e.g. <code>5</code> or <code>15</code>) to auto-sync <code>data/documents/</code> on a schedule.</td></tr>
+                    <tr><td><code>CONFIDENCE_THRESHOLD</code></td><td><code>0.40</code></td><td>Minimum similarity score required to invoke the LLM.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="api">
+            <h2><i class="fa-solid fa-code"></i> REST API Reference</h2>
+            <p>When <code>BETA_API_KEY</code> is configured, include <code>-H "X-API-Key: YOUR_KEY"</code> on all protected requests. Interactive testing is available at <a href="/docs" style="color:var(--link)">/docs</a>.</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>Auth</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><span class="method get">GET</span><code>/health</code></td><td>Public</td><td>Returns server status, active LLM provider, model, and chunk count.</td></tr>
+                    <tr><td><span class="method post">POST</span><code>/query</code></td><td>API Key*</td><td>Embeds query, retrieves top-k chunks, checks confidence, returns grounded answer.</td></tr>
+                    <tr><td><span class="method post">POST</span><code>/ingest/file</code></td><td>API Key*</td><td>Uploads &amp; indexes a PDF, TXT, or DOCX document (size-checked).</td></tr>
+                    <tr><td><span class="method post">POST</span><code>/ingest/text</code></td><td>API Key*</td><td>Real-time JSON/text feed (append or replace) for live updates and webhooks.</td></tr>
+                    <tr><td><span class="method post">POST</span><code>/ingest/sync</code></td><td>API Key*</td><td>Runs incremental hash-based sync across <code>data/documents/</code>.</td></tr>
+                    <tr><td><span class="method get">GET</span><code>/documents</code></td><td>API Key*</td><td>Lists indexed files, chunk counts, and department tags.</td></tr>
+                    <tr><td><span class="method del">DELETE</span><code>/documents/{filename}</code></td><td>API Key*</td><td>Safely deletes a document from disk and FAISS index.</td></tr>
+                    <tr><td><span class="method get">GET</span><code>/metrics</code></td><td>API Key*</td><td>Returns recent pipeline metrics and latency aggregates.</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Example: Query the Assistant</h3>
+            <pre><code>curl -X POST http://localhost:8000/query \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "What is the remote work policy?",
+    "department": "hr",
+    "top_k": 3
+  }'</code></pre>
+
+            <h3>Example: Upload &amp; Index a Document</h3>
+            <pre><code>curl -X POST http://localhost:8000/ingest/file \
+  -F "file=@./sample.pdf" \
+  -F "department=engineering"</code></pre>
+
+            <h3>Example: Push Real-Time Analyst Data</h3>
+            <pre><code>curl -X POST http://localhost:8000/ingest/text \
+  -H "Content-Type: application/json" \
+  -d '{
+    "source_name": "daily_metrics.txt",
+    "department": "finance",
+    "mode": "append",
+    "text": "2026-12-28: Q4 revenue reached $4.2M, up 18% YoY."
+  }'</code></pre>
+        </section>
+
+        <section id="beta-checklist">
+            <h2><i class="fa-solid fa-shield-halved"></i> Commercial Beta Checklist</h2>
+            <p>Complete these steps before inviting external beta testers:</p>
+            <ol>
+                <li><strong>Rotate your Gemini API key</strong> if it was ever pasted in chat, logs, or screenshots.</li>
+                <li><strong>Set <code>ENV=production</code></strong> and generate a strong random <code>BETA_API_KEY</code>.</li>
+                <li><strong>Restrict <code>ALLOWED_ORIGINS</code></strong> to your real HTTPS domain (never <code>*</code>).</li>
+                <li><strong>Host behind HTTPS</strong> (Railway, Render, Fly.io, or AWS ECS/App Runner) and point uptime checks to <code>/health</code>.</li>
+                <li><strong>Monitor API spend &amp; rate limits</strong> in Google AI Studio and via <code>RATE_LIMIT_PER_MINUTE</code>.</li>
+                <li><strong>Plan tenant isolation</strong> before letting different customers upload confidential documents (the local FAISS store is single-tenant).</li>
+                <li><strong>Add Terms of Service &amp; Privacy Policy</strong> covering document uploads, query logging, and Gemini API processing.</li>
+            </ol>
+            <div class="callout">
+                <strong>Important:</strong> Local <code>department</code> filtering in the UI is a simulation for demos. For real multi-tenant commercial access control, enforce user identity and permissions server-side after authentication.
+            </div>
+        </section>
+
+        <section id="troubleshooting">
+            <h2><i class="fa-solid fa-wrench"></i> Troubleshooting</h2>
+            <ul>
+                <li><strong>Responses say <code>[Simulated LLM Response]</code>:</strong> Check <a href="/health" style="color:var(--link)">/health</a> — verify <code>llm_provider</code> is <code>"gemini"</code> and that <code>GEMINI_API_KEY</code> is set in <code>.env</code>.</li>
+                <li><strong><code>401 Invalid or missing API key</code>:</strong> Pass <code>X-API-Key: &lt;BETA_API_KEY&gt;</code> or <code>Authorization: Bearer &lt;BETA_API_KEY&gt;</code>.</li>
+                <li><strong><code>429 Rate limit exceeded</code>:</strong> Wait 60 seconds or raise <code>RATE_LIMIT_PER_MINUTE</code> in <code>.env</code>.</li>
+                <li><strong>Python 3.8 compatibility:</strong> Upgrading <code>venv</code> to Python 3.10+ enables the official <code>google-genai</code> SDK; on Python 3.8, Aegis RAG automatically uses the built-in REST fallback.</li>
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        async function checkHealth() {
+            const dot = document.getElementById('health-dot');
+            const text = document.getElementById('health-text');
+            try {
+                const res = await fetch('/health');
+                const data = await res.json();
+                dot.classList.add('ok');
+                text.textContent = `Server Online • Provider: ${data.llm_provider} (${data.llm_model}) • ${data.total_indexed_chunks} indexed chunks • Auth: ${data.auth_enabled ? 'ON' : 'OFF'}`;
+            } catch (e) {
+                text.textContent = 'Could not reach /health endpoint. Make sure the FastAPI server is running.';
+            }
+        }
+        checkHealth();
+    </script>
+</body>
+</html>

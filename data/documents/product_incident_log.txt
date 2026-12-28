@@ -1,0 +1,23 @@
+Operations & Incident Log — Q4 2026
+Owner: Platform Engineering
+Department: Engineering
+
+Service Level Objectives (SLO):
+- API Uptime Target: 99.9% (Actual Q4 2026: 99.94%).
+- Median Query Latency (p50): 420 ms (Target: under 600 ms).
+- p95 Query Latency: 1,180 ms (Target: under 1,500 ms).
+
+Major Incidents:
+1. INC-2026-114 (November 12, 2026 — Duration: 19 minutes)
+   - Summary: Elevated 429 rate-limit errors from upstream LLM provider during peak Monday traffic.
+   - Root Cause: Burst traffic from an unthrottled batch ingestion job competed with live analyst queries.
+   - Resolution: Separated ingestion and query rate limits and added exponential backoff retries.
+
+2. INC-2026-129 (December 4, 2026 — Duration: 11 minutes)
+   - Summary: Temporary search lag after uploading a 9.5 MB multi-page PDF.
+   - Root Cause: Synchronous vector write blocked concurrent read requests.
+   - Resolution: Added locking around index writes and scheduled large folder syncs during off-peak intervals.
+
+Upcoming Action Items (S3 Migration Prep):
+- Move raw document storage from local data/documents/ directory to Amazon S3 raw bucket with S3 event notifications.
+- Enable versioned backups of vector index snapshots every 6 hours.
